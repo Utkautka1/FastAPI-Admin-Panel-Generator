@@ -1,0 +1,52 @@
+# Основные зависимости
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+sqlalchemy==2.0.23
+pydantic==2.5.0
+pydantic-settings==2.1.0
+python-multipart==0.0.6
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-dotenv==1.0.0
+
+# База данных
+alembic==1.12.1
+asyncpg==0.29.0  # PostgreSQL async driver
+# psycopg2-binary==2.9.9  # PostgreSQL sync driver (опционально, нужен только для sync операций)
+aiomysql==0.2.0  # MySQL async driver
+aiosqlite==0.19.0  # SQLite async driver
+# pymysql==1.1.0  # MySQL sync driver (опционально)
+
+# Экспорт данных
+openpyxl==3.1.2
+pandas>=2.0.0  # Используем последнюю версию с предкомпилированными пакетами
+reportlab==4.0.7  # PDF экспорт
+# weasyprint==60.2  # PDF из HTML (требует дополнительных зависимостей, опционально)
+
+# Утилиты
+jinja2==3.1.2
+aiofiles==23.2.1
+httpx==0.25.2
+
+# Безопасность и валидация
+email-validator==2.1.0
+cryptography==41.0.7
+
+# Логирование и мониторинг
+structlog==23.2.0
+
+# Мультиязычность
+babel==2.13.1
+python-gettext==5.1
+
+# Кэширование (опционально)
+redis==5.0.1
+hiredis==2.2.3
+
+# Безопасность
+slowapi==0.1.9  # Rate limiting
+
+# Тестирование
+pytest==7.4.3
+pytest-asyncio==0.21.1
+httpx==0.25.2

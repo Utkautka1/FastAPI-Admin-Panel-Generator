@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  # PostgreSQL база данных
+  db:
+    image: postgres:15-alpine
+    container_name: fastapi_admin_db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin123}
+      POSTGRES_DB: ${POSTGRES_DB:-fastapi_admin_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fastapi_admin_network
+
+  # Backend приложение
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fastapi_admin_backend
+    environment:
+      # База данных
+      DATABASE_TYPE: ${DATABASE_TYPE:-postgresql}
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_USER: ${POSTGRES_USER:-admin}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-admin123}
+      DATABASE_NAME: ${POSTGRES_DB:-fastapi_admin_db}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-admin123}@db:5432/${POSTGRES_DB:-fastapi_admin_db}
+      
+      # Безопасность (обязательно установить в .env)
+      SECRET_KEY: ${SECRET_KEY}
+      ALGORITHM: ${ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      
+      # Настройки приложения
+      DEBUG: ${DEBUG:-False}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-*}
+      
+      # Логирование
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      
+      # Пул БД
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-20}
+      DB_POOL_PRE_PING: ${DB_POOL_PRE_PING:-True}
+      
+      # Экспорт
+      EXPORT_MAX_ROWS: ${EXPORT_MAX_ROWS:-10000}
+      EXPORT_CHUNK_SIZE: ${EXPORT_CHUNK_SIZE:-1000}
+      
+      # Файлы
+      UPLOAD_MAX_SIZE: ${UPLOAD_MAX_SIZE:-10485760}
+      UPLOAD_ALLOWED_EXTENSIONS: ${UPLOAD_ALLOWED_EXTENSIONS:-jpg,jpeg,png,gif,pdf}
+      
+      # Языки
+      DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-ru}
+      SUPPORTED_LANGUAGES: ${SUPPORTED_LANGUAGES:-ru,en}
+      
+      # Тема
+      DEFAULT_THEME: ${DEFAULT_THEME:-dark}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - ./backend/static:/app/static
+    networks:
+      - fastapi_admin_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  fastapi_admin_network:
+    driver: bridge
